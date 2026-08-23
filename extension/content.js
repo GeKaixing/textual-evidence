@@ -5,7 +5,7 @@ const PAGE_TASK_KEY = "wtp_pending_publish";
 const TASK_TTL_MS = 15 * 60 * 1000;
 const ROUTE_POLL_MS = 500;
 
-const EXTENSION_HOSTS = new Set(["localhost", "127.0.0.1", "hiesther.com", "www.hiesther.com"]);
+const EXTENSION_HOSTS = new Set(["localhost", "127.0.0.1", "hiesther.com", "www.hiesther.com", "write-then-publish-three.vercel.app", "textual-evidence.vercel.app"]);
 const EXTENSION_VERSION = "1.1.4"; // @wtp-version
 
 if (EXTENSION_HOSTS.has(location.hostname)) {

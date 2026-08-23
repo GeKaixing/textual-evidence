@@ -24,6 +24,8 @@
         "http://www.hiesther.com/*",
         "https://hiesther.com/*",
         "https://www.hiesther.com/*",
+        "https://write-then-publish-three.vercel.app/*",
+        "https://textual-evidence.vercel.app/*",
         "https://creator.xiaohongshu.com/*",
         "https://mp.weixin.qq.com/*",
         "https://creator.douyin.com/*",

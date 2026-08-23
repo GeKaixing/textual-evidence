@@ -1,4 +1,4 @@
-# 开星｜文象（Write Then Publish）
+# 开星｜文象（Textual Evidence）
 
 面向内容创作者的本地排版编辑器，由 开星二次定制。
 
@@ -114,7 +114,7 @@
 需要 Chrome/Edge 和 Python 3（或 Node 环境）：
 
 ```bash
-git clone https://github.com/GeKaixing/write-then-publish.git
+git clone https://github.com/GeKaixing/textual-evidence.git
 cd write-then-publish
 npm start
 ```

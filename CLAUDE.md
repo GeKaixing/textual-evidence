@@ -4,12 +4,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## 项目概览
 
-「文象」(Write Then Publish) 是一个面向内容创作者的本地排版编辑器，纯前端为主，另含一个本地多 Agent 洗稿工作台。核心价值：输入内容后一键在「图文卡片」与「长文」两种排版间互转、导出、发布。
+「文象」(Textual Evidence) 是一个面向内容创作者的本地排版编辑器，纯前端。核心价值：输入内容后一键在「图文卡片」与「长文」两种排版间互转、导出、发布。
 
-仓库由两大块组成：
-
-1. **排版编辑器（网页版核心）**：纯前端 Vanilla JS 单页应用，无框架、无构建。这部分深挖见 [`AGENTS.md`](AGENTS.md)（结构、渲染管道、常量、已知陷阱都很全，改 app.js 前先读它）。
-2. **文象 Agent Studio（`agentic/`）**：本地洗稿工作台 —— FastAPI + LangGraph 后端 + Electron 桌面壳。这是最近一次提交新增的，`AGENTS.md` 尚未覆盖，是本文件的补充重点。
+仓库结构详见 [`AGENTS.md`](AGENTS.md)（结构、渲染管道、常量、已知陷阱都很全，改 app.js 前先读它）。
 
 ## 常用命令
 
@@ -17,15 +14,6 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 # 网页版（必须通过 HTTP 访问，不要直接 open index.html）
 npm start                 # python3 -m http.server 5173 → http://127.0.0.1:5173/
 npm open                  # 打开 index.html（仅调试，file:// 下 Canvas toBlob 会抛 SecurityError）
-
-# Agent Studio 后端（Python 3.11+，用 uv 管理）
-cd agentic/backend && uv sync
-uv run uvicorn app.main:app --reload     # http://127.0.0.1:8000/
-uv run pytest                            # 后端测试
-
-# Agent Studio 桌面应用（Electron，自动拉起本地后端并打开文象窗口）
-cd agentic/desktop && npm install
-npm start                                 # 或 npm run dev 带 --dev
 
 # 多端版本同步（唯一版本源是根 package.json 的 version）
 npm run sync                              # 全量同步
@@ -59,32 +47,6 @@ npm run sync:plugin | sync:extension | sync:skill | version:sync   # 只同步�
 | Codex skill | `~/.codex/skills/write-then-publish-render`（可用 `WTP_SKILL_DIR` 覆盖） |
 
 改共享前端或版本号后跑 `npm run sync`。同步脚本用 `@wtp-version` 标记做占位替换，找不到标记会报错。
-
-### 3. 文象 Agent Studio（`agentic/`）
-
-```
-agentic/
-├── backend/        # FastAPI + LangGraph，Python（uv）
-│   ├── app/
-│   │   ├── main.py        # API 路由 + config/jobs 持久化 + 图片代理
-│   │   ├── graph.py       # LangGraph 流水线（当前编译：expert → finalize）
-│   │   ├── jobs.py        # 任务队列与历史持久化（job → events 流）
-│   │   ├── llm.py         # LLM 接入：本地演示 / OpenAI 兼容 / Ollama，langchain
-│   │   ├── pi_agent.py    # 调用本机 Pi（`pi --mode json`）执行洗稿
-│   │   ├── rss.py         # RSS/Atom 抓取（标准库，无额外依赖）
-│   │   └── nodes/         # planner / experts / reviewer / finalize 各节点实现
-│   └── tests/             # pytest：test_api / test_graph / test_rss / test_pi_agent
-└── desktop/        # Electron 壳（electron . 启动，自动拉起后端并加载 index.html）
-    ├── main.js            # 找空闲端口、启动 uvicorn 子进程、等 /api/health 就绪
-    ├── preload.js
-    └── renderer/          # agent-studio.js / agent-studio.css（工作台前端，独立于网页版）
-```
-
-- **流水线**：当前 `build_graph()` 编译的图是 `expert（洗稿编辑）→ finalize（提取标题/生成清单）`。`nodes/` 里还保留 `planner`、`reviewer` 等更完整流水线的实现，但**尚未接入**当前编译图。
-- **洗稿执行方式**：`rewrite_provider` 为 `pi` 时走 `pi_agent.call_pi()`（本机 Pi Agent，加载 `~/.hermes/skills/futurism-fetcher` 技能），否则走 `llm.call_model()`。
-- **配置与历史**：都存 `~/.config/write-then-publish-agent/`（`config.json` + `jobs.json`），不落仓库。
-- **后端 API**：`/api/health`、`/api/rss/preview`、`/api/image`（代理）、`/api/config`（GET/PUT）、`/api/runs`（POST/GET/DELETE）、`/api/runs/{id}`、`/api/runs/{id}/events`（SSE 流式事件）。
-- **桌面壳**：`main.js` 用 `net.createServer()` 找空闲端口，按 `WTP_BACKEND_PYTHON` → `.venv/bin/python` → `python3` 顺序找解释器启动 uvicorn，`WTP_FRONTEND_DIR=ROOT` 让后端可直接服务网页版。
 
 ## 关键注意点
 
