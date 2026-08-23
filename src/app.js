@@ -34,6 +34,7 @@ const els = {
   pageCount: qs("#pageCount"),
   status: qs("#statusText"),
   extensionStatus: qs("#extensionStatus"),
+  extensionDownload: qs("#extensionDownload"),
   historySidebar: qs("#historySidebar"),
   historyTitle: qs("#historyTitle"),
   historyNote: qs("#historyNote"),
@@ -720,6 +721,7 @@ function updateExtensionIndicator() {
   els.extensionStatus.textContent = connected
     ? (extensionVersion ? `扩展已连接 v${extensionVersion}` : "扩展已连接")
     : "扩展未连接";
+  if (els.extensionDownload) els.extensionDownload.hidden = connected;
 }
 
 function applyAppVersion() {

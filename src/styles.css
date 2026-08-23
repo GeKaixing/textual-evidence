@@ -401,6 +401,38 @@ body[data-guide-readonly="true"] .editor-textarea:focus {
   background: rgba(107, 225, 180, 0.12);
 }
 
+.preview-topbar .extension-download {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  margin: 0;
+  padding: 3px 10px;
+  border: 1px solid rgba(37, 99, 235, 0.45);
+  border-radius: 999px;
+  color: #2563eb;
+  background: rgba(37, 99, 235, 0.08);
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.35;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.preview-topbar .extension-download:hover {
+  background: rgba(37, 99, 235, 0.15);
+}
+
+.preview-topbar .extension-download[hidden] {
+  display: none;
+}
+
+:root[data-ui-theme="dark"] .preview-topbar .extension-download {
+  color: #93c5fd;
+  border-color: rgba(147, 197, 253, 0.4);
+  background: rgba(147, 197, 253, 0.1);
+}
+
 .history-head {
   display: flex;
   align-items: center;
