@@ -7,7 +7,7 @@
   <title>开星 | 文象</title>
   <link rel="icon"
     href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2317202f'/%3E%3Cpath d='M18 17h28v7H18zm0 13h20v6H18zm0 12h28v6H18z' fill='%23fff'/%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="src/styles.css?v=20260808-wtp-tree-3" />
+  <link rel="stylesheet" href="src/styles.css?v=20261231-ai1" />
 </head>
 
 <body>
@@ -50,8 +50,9 @@
           <button type="button" data-app-mode="article">长文</button>
         </div>
         <div class="brand-actions">
-          <button class="secondary-button agent-studio-button" id="agentStudioToggleBtn" type="button">
-            <i data-lucide="bot"></i>
+          <button class="secondary-button agent-studio-button" id="agentStudioToggleBtn" type="button" title="AI 生成 · Agent Studio" aria-label="AI 生成">
+            <i data-lucide="sparkles"></i>
+            <span>AI 生成</span>
           </button>
           <button class="icon-button" id="historyToggleBtn" type="button" title="打开历史记录" aria-label="打开历史记录">
             <i data-lucide="panel-left-open"></i>
@@ -491,10 +492,122 @@
     </div>
   </div>
 
+  <div id="aiStudioModal" class="ai-studio-modal" hidden>
+    <div class="ai-studio-mask" data-ai-close></div>
+    <div class="ai-studio-dialog" role="dialog" aria-modal="true" aria-label="AI 生成">
+      <header class="ai-studio-head">
+        <div>
+          <strong>AI 生成 · Agent Studio</strong>
+          <small>自备 API URL / Key，按内置规范与模板生成；Key 仅存内存，关闭即清空</small>
+        </div>
+        <button id="aiStudioCloseBtn" class="icon-button ghost" type="button" title="关闭" aria-label="关闭 AI 生成">
+          <i data-lucide="x"></i>
+        </button>
+      </header>
+      <div class="ai-studio-body">
+        <div class="ai-studio-grid">
+          <label>API Base URL
+            <input id="aiBaseUrl" type="url" value="https://api.openai.com/v1" placeholder="https://api.deepseek.com/v1" />
+          </label>
+          <label>模型
+            <input id="aiModel" type="text" value="gpt-4o-mini" placeholder="deepseek-chat" />
+          </label>
+          <label class="wide">API Key（仅内存，不写入本地存储、不经过任何代理）
+            <input id="aiApiKey" type="password" autocomplete="off" spellcheck="false" placeholder="sk-..." />
+          </label>
+        </div>
+        <div class="ai-studio-grid">
+          <label>规范模板
+            <select id="aiTemplate"></select>
+          </label>
+          <label>写入方式
+            <select id="aiInsertMode">
+              <option value="replace">替换编辑区</option>
+              <option value="append">追加到末尾</option>
+            </select>
+          </label>
+          <label class="wide ai-studio-check">
+            <input id="aiFuturismRules" type="checkbox" />
+            <span>附加 futurism-fetcher 默认 Skill 洗稿要求（中文新闻语言 / 不直译 / 不编造 / 词间不加空格 / 敏感题材中性化）</span>
+          </label>
+          <label class="wide">主题 / 生成要求
+            <textarea id="aiTopic" rows="2" placeholder="例如：用 AI 做图文排版的 5 个技巧；或按下方 RSS 素材洗稿成中文新闻"></textarea>
+          </label>
+          <label class="wide">参考素材（可选，可下方从 RSS 导入）
+            <textarea id="aiMaterial" rows="3" placeholder="粘贴原文、笔记或勾选的 RSS 条目"></textarea>
+          </label>
+        </div>
+        <div class="ai-studio-rss">
+          <div class="ai-studio-rss-head">
+            <strong>素材来源：自定义 RSS（仅公开内容走代理）</strong>
+            <div class="ai-studio-rss-actions">
+              <input id="aiProxy" type="text" placeholder="同源 /api/proxy 或自备代理前缀" />
+              <button id="aiFetchRssBtn" class="secondary-button" type="button">抓取条目</button>
+              <button id="aiAddRssBtn" class="secondary-button" type="button">加入素材</button>
+            </div>
+          </div>
+          <div id="aiRssSources" class="ai-rss-sources"></div>
+          <div class="ai-rss-source-actions">
+            <button id="aiRssAddBtn" class="secondary-button" type="button">+ 添加 RSS 源</button>
+            <button id="aiRssResetBtn" class="secondary-button" type="button">恢复默认</button>
+            <span class="ai-rss-hint">源列表保存在本机浏览器，不含任何 API Key</span>
+          </div>
+          <div id="aiRssList" class="ai-rss-list"></div>
+        </div>
+        <details id="aiCloudSection" class="ai-studio-cloud">
+          <summary>云端同步（自备 Supabase：只存文稿与用户 Skill）</summary>
+          <div class="ai-studio-cloud-body">
+            <div class="ai-studio-grid">
+              <label>Supabase URL
+                <input id="aiCloudUrl" type="url" placeholder="https://xxxx.supabase.co" />
+              </label>
+              <label>anon key（非 service_role）
+                <input id="aiCloudKey" type="password" autocomplete="off" spellcheck="false" placeholder="公开 anon key" />
+              </label>
+              <label class="wide">登录 access token（仅内存，关闭即清空）
+                <input id="aiCloudToken" type="password" autocomplete="off" spellcheck="false" placeholder="用户自己登录 Supabase 后的 JWT" />
+              </label>
+            </div>
+            <div class="ai-studio-cloud-row">
+              <button id="aiCloudConnectBtn" class="secondary-button" type="button">连接</button>
+              <button id="aiCloudRefreshBtn" class="secondary-button" type="button">刷新列表</button>
+              <span id="aiCloudStatus" class="ai-studio-status"></span>
+            </div>
+            <div class="ai-studio-cloud-row">
+              <strong>文稿</strong>
+              <button id="aiCloudSaveDocBtn" class="secondary-button" type="button">保存当前文稿</button>
+              <select id="aiCloudDocSelect" aria-label="云端文稿"><option value="">— 云端文稿 —</option></select>
+              <button id="aiCloudLoadDocBtn" class="secondary-button" type="button">载入到编辑区</button>
+            </div>
+            <div class="ai-studio-cloud-row">
+              <strong>用户 Skill</strong>
+              <input id="aiCloudSkillSlug" type="text" value="default" placeholder="slug" aria-label="Skill slug" />
+              <button id="aiCloudSaveSkillBtn" class="secondary-button" type="button">保存 Skill</button>
+              <button id="aiCloudLoadSkillBtn" class="secondary-button" type="button">从云端载入</button>
+              <label class="ai-studio-check-inline"><input id="aiUseCloudSkill" type="checkbox" /> 生成时附加</label>
+            </div>
+            <label class="ai-studio-cloud-field">用户 Skill 内容（自定义要求；内置模板与规范仍在本机）
+              <textarea id="aiCloudSkillBody" rows="3" placeholder="粘贴你自己的 SKILL.md 或洗稿要求…"></textarea>
+            </label>
+            <small class="ai-rss-hint">先在自己的 Supabase 执行 supabase/schema.sql；内置模板与规范随开源 Skill 分发，不存云端。</small>
+          </div>
+        </details>
+        <div class="ai-studio-actions">
+          <button id="aiGenerateBtn" class="primary-button" type="button">生成并填入编辑区</button>
+          <button id="aiCancelBtn" class="secondary-button" type="button" hidden>中止</button>
+          <span id="aiStatus" class="ai-studio-status"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script src="vendor/jszip.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/lucide@1.8.0/dist/umd/lucide.min.js"></script>
   <script src="vendor/html2canvas.min.js"></script>
   <script src="src/app.js?v=20260808-wtp-tree-3"></script>
+  <script src="src/ai/presets.js?v=20261231-ai6"></script>
+  <script src="src/ai/cloud.js?v=20261231-ai6"></script>
+  <script src="src/ai/studio.js?v=20261231-ai6"></script>
 </body>
 
 </html>
